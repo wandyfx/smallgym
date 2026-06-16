@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>SMALLGYM</title>
+<style>
+:root{
+  --bg:#0d1b2e;--bg2:#132035;--bg3:#1a2a45;--card:#1e3050;
+  --red:#c0392b;--red2:#e74c3c;--yellow:#f1c40f;--yellow2:#f39c12;
+  --blue:#1a6da8;--blue2:#2980b9;--text:#e8edf5;--text2:#a0b4cc;--border:#2d4a70;
+  --proto:#c0392b;--carbo:#e67e22;--fibra:#27ae60;--vitam:#f1c40f;--gordu:#795548;
+  --radius:10px;--shadow:0 4px 20px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0a1628,#1a2a45 50%,#0d1b2e);border-bottom:3px solid var(--yellow);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-svg-wrap{width:54px;height:54px;flex-shrink:0}
+.logo-svg-wrap svg{width:100%;height:100%}
+.logo-text{font-size:20px;font-weight:900;letter-spacing:3px;color:var(--yellow);text-shadow:0 0 14px rgba(241,196,15,.5)}
+.logo-sub{font-size:8px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;line-height:1}
+.goal-badge{background:var(--red);color:#fff;padding:6px 11px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer;border:2px solid var(--yellow);transition:all .2s;white-space:nowrap}
+.goal-badge.cutting{background:var(--blue)}
+.goal-badge:active{transform:scale(.95)}
+
+/* NAV */
+nav{background:var(--bg2);border-bottom:2px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:12px 15px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);background:none;border:none;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;text-transform:uppercase;white-space:nowrap}
+.nav-btn.active{color:var(--yellow);border-bottom-color:var(--yellow);background:rgba(241,196,15,.06)}
+
+/* SECTIONS */
+.section{display:none;padding:13px}
+.section.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--yellow);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';width:4px;height:13px;background:var(--red);border-radius:2px;display:inline-block}
+
+/* INPUTS */
+input,select,textarea{background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;width:100%;transition:border-color .2s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--yellow);background:var(--bg2)}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:72px}
+.label{font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;font-weight:600}
+.form-row{margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+
+/* BUTTONS */
+.btn{width:100%;padding:12px;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;border:none;transition:all .15s;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--red),#8b0000);color:#fff;border:2px solid rgba(255,255,255,.1);box-shadow:0 4px 15px rgba(192,57,43,.4)}
+.btn-yellow{background:linear-gradient(135deg,var(--yellow2),var(--yellow));color:#111;box-shadow:0 4px 15px rgba(241,196,15,.3)}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 4px 15px rgba(41,128,185,.3)}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border);font-size:11px;padding:9px}
+.btn-sm{width:auto;padding:7px 12px;font-size:11px;border-radius:6px}
+.btn-danger{background:rgba(192,57,43,.2);color:var(--red2);border:1px solid var(--red);font-size:10px;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:700}
+
+/* HORA DO SHOW */
+.show-card{background:linear-gradient(135deg,rgba(192,57,43,.2),rgba(241,196,15,.1));border:2px solid var(--red);border-radius:12px;padding:14px;margin-bottom:12px}
+.show-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.show-title{font-size:14px;font-weight:900;color:var(--yellow);letter-spacing:1px}
+.show-status{font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.show-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.show-active{border-color:var(--yellow)!important;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(241,196,15,.4)}50%{box-shadow:0 0 0 8px rgba(241,196,15,0)}}
+.show-timer-big{font-size:30px;font-weight:900;color:var(--yellow);letter-spacing:2px;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+
+/* WEEK TOGGLE */
+.week-toggle{display:flex;margin-bottom:12px;border:2px solid var(--border);border-radius:10px;overflow:hidden}
+.week-toggle-btn{flex:1;padding:11px 7px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;background:var(--bg3);color:var(--text2);transition:all .2s;text-align:center}
+.week-toggle-btn.active{background:linear-gradient(135deg,var(--red),#8b0000);color:#fff}
+.week-toggle-btn:first-child{border-right:1px solid var(--border)}
+
+/* MONTH TRACKER */
+.month-tracker{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:12px}
+.month-selector{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.month-selector select{flex:1;padding:8px 11px;font-size:13px}
+.week-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.week-check-item{background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:9px 5px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.week-check-item.done{border-color:var(--yellow);background:rgba(241,196,15,.1)}
+.wc-label{font-size:8px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.wc-num{font-size:17px;font-weight:900;color:var(--text2);margin:3px 0}
+.week-check-item.done .wc-num{color:var(--yellow)}
+.wc-icon{font-size:13px}
+
+/* DAY GRID */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:11px}
+.day-pill{background:var(--bg3);border:2px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;cursor:pointer;transition:all .2s;min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
+.day-pill:active{transform:scale(.95)}
+.day-pill.active-day{border-color:var(--yellow);background:rgba(241,196,15,.08)}
+.day-pill.today{border-color:var(--red2);background:rgba(231,76,60,.08)}
+.day-name{font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text2);text-transform:uppercase}
+.day-group{font-size:7px;color:var(--yellow);font-weight:600;text-align:center;word-break:break-word;line-height:1.2}
+.day-dot{width:5px;height:5px;border-radius:50%;background:var(--red);margin-top:2px}
+
+/* EXERCISE ITEMS */
+.exercise-item{background:var(--bg3);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:8px;padding:10px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}
+.exercise-info{flex:1;min-width:0}
+.exercise-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exercise-meta{font-size:10px;color:var(--text2);display:flex;gap:9px}
+.badge-series{color:var(--red2);font-weight:700}
+.badge-reps{color:var(--yellow);font-weight:700}
+.badge-load{color:var(--blue2);font-weight:700}
+.prog-highlight{border-left-color:var(--yellow)!important;background:rgba(241,196,15,.06)!important}
+.prog-badge{position:absolute;top:-7px;right:8px;background:var(--yellow);color:#111;font-size:8px;font-weight:900;padding:2px 7px;border-radius:9px;letter-spacing:1px;text-transform:uppercase}
+
+/* CREATINA (single checkbox) */
+.creatine-row{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(41,128,185,.18),rgba(26,109,168,.1));border:2px solid var(--blue2);border-radius:12px;padding:14px;margin-bottom:12px}
+.creatine-cb{width:32px;height:32px;border-radius:8px;border:3px solid var(--blue2);background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;flex-shrink:0}
+.creatine-cb.checked{background:rgba(41,128,185,.4);border-color:#5dade2;box-shadow:0 0 12px rgba(93,173,226,.4)}
+.creatine-label{flex:1}
+.creatine-title{font-size:13px;font-weight:900;color:#5dade2;letter-spacing:1px}
+.creatine-sub{font-size:10px;color:var(--text2);margin-top:2px}
+
+/* KCAL PANEL */
+.kcal-panel{background:linear-gradient(135deg,rgba(192,57,43,.15),rgba(241,196,15,.08));border:2px solid var(--red);border-radius:12px;padding:14px;margin-bottom:13px}
+.kcal-total{text-align:center}
+.kcal-big{font-size:40px;font-weight:900;color:var(--yellow);line-height:1;letter-spacing:-1px}
+.kcal-label{font-size:9px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.kcal-bar-wrap{height:9px;background:var(--bg3);border-radius:5px;overflow:hidden;margin-top:6px}
+.kcal-bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .5s}
+.kcal-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}
+.kcal-meta-item{background:var(--bg3);border-radius:8px;padding:7px;text-align:center}
+.kcal-meta-val{font-size:14px;font-weight:900}
+.kcal-meta-lbl{font-size:8px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.kcal-proto{color:var(--proto)}.kcal-carbo{color:var(--carbo)}.kcal-gordu{color:var(--gordu)}
+
+/* MICRO BADGES */
+.micro-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.micro-badge{font-size:9px;padding:3px 8px;border-radius:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.micro-fe{background:rgba(183,121,31,.3);color:#e59866;border:1px solid #784212}
+.micro-zn{background:rgba(93,173,226,.2);color:#5dade2;border:1px solid #1a6da8}
+.micro-va{background:rgba(241,196,15,.15);color:var(--yellow);border:1px solid #7d6608}
+.micro-k{background:rgba(39,174,96,.2);color:#58d68d;border:1px solid #196f3d}
+.micro-ca{background:rgba(255,255,255,.1);color:#aed6f1;border:1px solid #2e86c1}
+.micro-b12{background:rgba(192,57,43,.2);color:#f1948a;border:1px solid #922b21}
+
+/* PROFILE PANEL */
+.profile-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.profile-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--yellow);text-transform:uppercase;margin-bottom:10px}
+.tdee-display{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;margin-top:9px;display:flex;align-items:center;justify-content:space-between}
+.tdee-val{font-size:19px;font-weight:900;color:var(--yellow)}
+.tdee-lbl{font-size:9px;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+
+/* FOOD ITEMS */
+.food-item{border-radius:8px;padding:10px 12px;margin-bottom:7px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border:1px solid rgba(255,255,255,.07)}
+.food-item.proteina{background:rgba(192,57,43,.2);border-left:4px solid var(--proto)}
+.food-item.carboidrato{background:rgba(230,126,34,.17);border-left:4px solid var(--carbo)}
+.food-item.fibra{background:rgba(39,174,96,.17);border-left:4px solid var(--fibra)}
+.food-item.vitamina{background:rgba(241,196,15,.11);border-left:4px solid var(--vitam)}
+.food-item.gordura{background:rgba(121,85,72,.2);border-left:4px solid var(--gordu)}
+.food-item.acucar{background:rgba(236,240,241,.09);border-left:4px solid #bdc3c7}
+.food-left{flex:1;min-width:0}
+.food-name{font-size:13px;font-weight:700}
+.food-kcal{font-size:10px;color:var(--yellow);font-weight:700;margin-top:2px}
+.food-time{font-size:9px;color:var(--text2);margin-top:1px}
+.food-cat{font-size:8px;padding:2px 7px;border-radius:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.food-item.proteina .food-cat{background:var(--proto);color:#fff}
+.food-item.carboidrato .food-cat{background:var(--carbo);color:#fff}
+.food-item.fibra .food-cat{background:var(--fibra);color:#fff}
+.food-item.vitamina .food-cat{background:var(--vitam);color:#111}
+.food-item.gordura .food-cat{background:var(--gordu);color:#fff}
+.food-item.acucar .food-cat{background:#bdc3c7;color:#111}
+
+/* MEASURE TABLE */
+.measure-table{width:100%;border-collapse:collapse;font-size:12px}
+.measure-table th{background:var(--bg3);padding:8px 6px;text-align:left;font-size:9px;letter-spacing:1px;color:var(--yellow);text-transform:uppercase;border-bottom:2px solid var(--border)}
+.measure-table td{padding:8px 6px;border-bottom:1px solid var(--border);color:var(--text)}
+
+/* PROGRESSÃO */
+.prog-item{background:var(--bg3);border:1px solid var(--border);border-left:4px solid var(--yellow);border-radius:8px;padding:10px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prog-due{font-size:10px;color:var(--text2)}
+.prog-ex{font-size:13px;font-weight:700}
+.prog-val{font-size:13px;color:var(--yellow);font-weight:700}
+
+/* MUSCLE VOLUME */
+.muscle-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)}
+.muscle-row:last-child{border-bottom:none}
+.muscle-name{flex:1;font-size:12px;font-weight:600}
+.muscle-bar-wrap{flex:2;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.muscle-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .4s}
+
+/* POP-UPS */
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:300;align-items:center;justify-content:center;padding:16px}
+.popup-overlay.open{display:flex}
+.popup{background:var(--bg2);border-radius:14px;padding:20px 16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;position:relative}
+.popup-icon{font-size:38px;text-align:center;margin-bottom:8px}
+.popup-title{font-size:13px;font-weight:900;letter-spacing:2px;text-align:center;margin-bottom:6px;text-transform:uppercase}
+.popup-body{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;text-align:left}
+.popup-body strong{color:var(--yellow)}
+.popup-body p{margin-bottom:6px}
+.popup-list{list-style:none;margin:8px 0}
+.popup-list li{padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;display:flex;align-items:flex-start;gap:8px}
+.popup-list li:last-child{border-bottom:none}
+.popup-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer}
+.popup-pre{border:2px solid var(--yellow)}
+.popup-post{border:2px solid var(--red2)}
+.popup-sleep{border:2px solid #5dade2}
+.popup-vit{border:2px solid var(--fibra)}
+.popup-trend{border:2px solid var(--yellow2)}
+.popup-workout-done{border:2px solid var(--yellow)}
+
+/* MISC */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:13px 0}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:8px}
+.h2{font-size:15px;font-weight:900;color:var(--text);letter-spacing:1px}
+.tag{display:inline-block;padding:3px 9px;border-radius:11px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.tag-today{background:var(--red);color:#fff}
+.contingency-banner{background:linear-gradient(135deg,rgba(192,57,43,.17),rgba(241,196,15,.07));border:1px solid var(--red);border-radius:8px;padding:10px 13px;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:9px;cursor:pointer}
+.contingency-text{font-size:12px;font-weight:700;color:var(--text)}
+.contingency-sub{font-size:10px;color:var(--text2);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--text2)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.empty{text-align:center;padding:24px 16px;color:var(--text2);font-size:12px;letter-spacing:1px}
+.empty-icon{font-size:30px;margin-bottom:8px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--yellow);border-radius:16px 16px 0 0;padding:17px 15px 28px;width:100%;max-width:600px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--yellow);text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:0;line-height:1}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--yellow);color:#111;padding:10px 22px;border-radius:22px;font-weight:700;font-size:12px;z-index:999;transition:transform .3s;pointer-events:none;letter-spacing:1px;box-shadow:var(--shadow);white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+<div class="logo">
+  <div class="logo-svg-wrap">
+    <svg viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
+      <!-- camisa branca esquerda -->
+      <polygon points="1,3 27,20 19,54 1,54" fill="#eaf0fb"/>
+      <!-- camisa branca direita -->
+      <polygon points="53,3 27,20 35,54 53,54" fill="#eaf0fb"/>
+      <!-- sombra rasgo central -->
+      <polygon points="23,5 27,20 31,5" fill="#c9d4e8"/>
+      <!-- gravata azul-marinho -->
+      <polygon points="25,4 29,4 28,22 27,27 26,22" fill="#1a2860"/>
+      <!-- nó da gravata -->
+      <ellipse cx="27" cy="5" rx="3" ry="2" fill="#1a2860"/>
+      <!-- traje Superboy PRETO -->
+      <ellipse cx="27" cy="35" rx="14.5" ry="18" fill="#0a0a0a"/>
+      <!-- escudo pentagonal clássico — fundo PRETO (mesclado ao traje) -->
+      <path d="M27,17 L37,22 L37,35 L27,48 L17,35 L17,22 Z" fill="#111111" stroke="#333" stroke-width="0.5"/>
+      <!-- bordas amarelas do escudo (aro fino) -->
+      <path d="M27,17 L37,22 L37,35 L27,48 L17,35 L17,22 Z" fill="none" stroke="#f1c40f" stroke-width="1.2"/>
+      <!-- S clássico Superboy em PRETO (traçado sobre fundo escuro — cor #1a1a1a visível via contorno amarelo) -->
+      <!-- Parte superior do S -->
+      <path d="M23,21 Q22,19 25,19 L31,19 Q34,19 33,22 Q33,24 30,25 L26,26 Q22,27 22,30 Q22,33 26,33 L32,33 Q35,33 34,30" 
+            fill="none" stroke="#f1c40f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Parte inferior do S -->
+      <path d="M32,33 Q35,33 34,36 Q34,39 30,39 L24,39 Q21,39 22,36"
+            fill="none" stroke="#f1c40f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- mão esquerda -->
+      <ellipse cx="7" cy="16" rx="5.5" ry="3" fill="#d4a574" transform="rotate(-35,7,16)"/>
+      <!-- mão direita -->
+      <ellipse cx="47" cy="16" rx="5.5" ry="3" fill="#d4a574" transform="rotate(35,47,16)"/>
+      <!-- linhas de rasgo -->
+      <line x1="21" y1="6" x2="27" y2="20" stroke="#bbb" stroke-width="1" stroke-dasharray="2,2"/>
+      <line x1="33" y1="6" x2="27" y2="20" stroke="#bbb" stroke-width="1" stroke-dasharray="2,2"/>
+    </svg>
+  </div>
+  <div>
+    <div class="logo-text">SMALLGYM</div>
+    <div class="logo-sub">Performance System</div>
+  </div>
+</div>
+<button class="goal-badge" id="goalBtn" onclick="toggleGoal()">BULKING</button>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showSection('treino',this)">⚡ Treino</button>
+  <button class="nav-btn" onclick="showSection('nutricao',this)">🍎 Nutrição</button>
+  <button class="nav-btn" onclick="showSection('progressao',this)">📈 Progressão</button>
+  <button class="nav-btn" onclick="showSection('medidas',this)">📏 Medidas</button>
+</nav>
+
+<!-- ══════════ TREINO ══════════ -->
+<div id="treino" class="section active">
+
+  <div class="week-toggle">
+    <button class="week-toggle-btn active" id="toggleW1" onclick="selectTrainingWeek(1)">⚡ Semana 1 — Foco A</button>
+    <button class="week-toggle-btn" id="toggleW2" onclick="selectTrainingWeek(2)">🔥 Semana 2 — Foco B</button>
+  </div>
+
+  <div class="month-tracker">
+    <div class="month-selector">
+      <div class="label" style="white-space:nowrap;margin:0">Mês:</div>
+      <select id="monthSelect" onchange="onMonthChange()">
+        <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+        <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+        <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+        <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+      </select>
+    </div>
+    <div class="week-checks" id="weekChecks"></div>
+  </div>
+
+  <!-- HORA DO SHOW -->
+  <div class="show-card" id="showCard">
+    <div class="show-header">
+      <div>
+        <div class="show-title">🦸 HORA DO SHOW</div>
+        <div class="show-status" id="showStatus">Treino não iniciado</div>
+      </div>
+    </div>
+    <div class="show-timer-big" id="showTimerDisplay">—</div>
+    <div class="show-btns">
+      <button class="btn btn-yellow" id="showStartBtn" onclick="startShow()">▶ INICIAR TREINO</button>
+      <button class="btn btn-primary" id="showEndBtn" onclick="endShow()" style="display:none">⏹ ENCERRAR</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="weekGridTitle">Semana 1 — Dias</div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div id="dayGroupEditor" style="display:none">
+      <div class="form-row">
+        <div class="label">Grupo muscular — <span id="editDayName" style="color:var(--yellow)"></span></div>
+        <input type="text" id="dayGroupInput" placeholder="Ex: Peito + Tríceps" maxlength="30">
+      </div>
+      <button class="btn btn-yellow btn-sm" style="width:auto" onclick="saveDayGroup()">Salvar grupo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">
+      <div>
+        <div class="h2" id="selectedDayTitle">Segunda</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px" id="selectedDayGroup">—</div>
+      </div>
+      <span class="tag tag-today" id="todayTag" style="display:none">HOJE</span>
+    </div>
+    <div class="contingency-banner" onclick="openContingency()">
+      <div>
+        <div class="contingency-text">⚡ Alterar Rotina de Hoje</div>
+        <div class="contingency-sub">Imprevisto? Redefina sem quebrar o plano</div>
+      </div>
+      <span style="color:var(--yellow);font-size:18px">›</span>
+    </div>
+    <div class="form-row"><div class="label">Exercício</div><input type="text" id="exName" placeholder="Ex: Supino Reto"></div>
+    <div class="grid3">
+      <div class="form-row"><div class="label">Séries</div><input type="number" id="exSeries" placeholder="4" min="1"></div>
+      <div class="form-row"><div class="label">Reps</div><input type="number" id="exReps" placeholder="12" min="1"></div>
+      <div class="form-row"><div class="label">Carga kg</div><input type="number" id="exLoad" placeholder="80" min="0" step="0.5"></div>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:11px" onclick="addExercise()">+ Adicionar Exercício</button>
+    <div id="exerciseList"></div>
+    <div class="divider"></div>
+    <div class="form-row"><div class="label">Observações do dia</div><textarea id="dayObs" placeholder="Ex: Disposição alta 💪" oninput="saveDayObs()"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Volume Semanal por Músculo</div>
+    <div id="muscleVolumePanel"></div>
+  </div>
+</div>
+
+<!-- ══════════ NUTRIÇÃO ══════════ -->
+<div id="nutricao" class="section">
+
+  <!-- Creatina — 1 checkbox -->
+  <div class="creatine-row">
+    <div class="creatine-cb" id="creatineCb" onclick="toggleCreatine()">⬜</div>
+    <div class="creatine-label">
+      <div class="creatine-title">💊 Creatina</div>
+      <div class="creatine-sub" id="creatineSub">Marque ao tomar hoje</div>
+    </div>
+  </div>
+
+  <div class="profile-card">
+    <div class="profile-title">⚙️ Perfil Físico</div>
+    <div class="grid3">
+      <div class="form-row"><div class="label">Peso (kg)</div><input type="number" id="profWeight" placeholder="80" step="0.1" oninput="saveProfile();calcTDEE()"></div>
+      <div class="form-row"><div class="label">BF (%)</div><input type="number" id="profBF" placeholder="15" step="0.1" oninput="saveProfile();calcTDEE()"></div>
+      <div class="form-row"><div class="label">Altura (cm)</div><input type="number" id="profHeight" placeholder="175" step="1" oninput="saveProfile();calcTDEE()"></div>
+    </div>
+    <div class="grid2" style="margin-bottom:9px">
+      <div class="form-row"><div class="label">Sexo</div>
+        <select id="profSex" onchange="saveProfile();calcTDEE()"><option value="m">Masculino</option><option value="f">Feminino</option></select>
+      </div>
+      <div class="form-row"><div class="label">Atividade</div>
+        <select id="profActivity" onchange="saveProfile();calcTDEE()">
+          <option value="1.2">Sedentário</option><option value="1.375">Leve (1-3x)</option>
+          <option value="1.55" selected>Moderado (3-5x)</option><option value="1.725">Intenso (6-7x)</option><option value="1.9">Muito Intenso</option>
+        </select>
+      </div>
+    </div>
+    <div class="tdee-display">
+      <div><div class="tdee-lbl">Meta Calórica</div><div id="tdeeGoalLbl" style="font-size:8px;color:var(--text2);margin-top:2px;letter-spacing:1px;text-transform:uppercase"></div></div>
+      <div class="tdee-val" id="tdeeVal">— kcal</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Objetivo</div>
+    <div class="grid2">
+      <button class="btn btn-primary" onclick="setGoal('bulking')">🔥 BULKING</button>
+      <button class="btn btn-blue" onclick="setGoal('cutting')">❄️ CUTTING</button>
+    </div>
+    <div style="margin-top:9px;font-size:11px;color:var(--text2);text-align:center" id="goalDesc"></div>
+  </div>
+
+  <div class="kcal-panel">
+    <div class="kcal-total">
+      <div class="kcal-big" id="kcalTotal">0</div>
+      <div class="kcal-label">kcal consumidas hoje</div>
+      <div class="kcal-bar-wrap"><div class="kcal-bar" id="kcalBar" style="width:0%"></div></div>
+      <div style="font-size:9px;color:var(--text2);margin-top:4px;letter-spacing:1px" id="kcalRemain"></div>
+    </div>
+    <div class="kcal-meta">
+      <div class="kcal-meta-item"><div class="kcal-meta-val kcal-proto" id="macroProto">0g</div><div class="kcal-meta-lbl">Proteína</div></div>
+      <div class="kcal-meta-item"><div class="kcal-meta-val kcal-carbo" id="macroCarbo">0g</div><div class="kcal-meta-lbl">Carbo</div></div>
+      <div class="kcal-meta-item"><div class="kcal-meta-val kcal-gordu" id="macroGordu">0g</div><div class="kcal-meta-lbl">Gordura</div></div>
+    </div>
+    <div class="micro-row" id="microBadges"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Registrar Alimento</div>
+    <div style="font-size:10px;color:var(--text2);margin-bottom:8px;line-height:1.5">
+      Sintaxe: <strong style="color:var(--yellow)">Qtd · Unidade · Alimento</strong> &nbsp;|&nbsp; Separe por <strong style="color:var(--yellow)">vírgula</strong> para múltiplos<br>
+      <span style="color:var(--text2)">Ex: "300g arroz, 400g carne boi, 1 ovo cozido"</span>
+    </div>
+    <div class="form-row"><input type="text" id="foodInput" placeholder="300g arroz, 200g frango grelhado, 1 banana..." oninput="autoClassify()"></div>
+    <div id="classifyPreview" style="display:none;margin-bottom:10px;padding:10px;border-radius:8px;font-size:12px;font-weight:700"></div>
+    <div id="manualClassRow" class="form-row" style="display:none">
+      <div class="label">Classificar manualmente</div>
+      <select id="manualClass">
+        <option value="">— selecione —</option>
+        <option value="proteina">Proteína</option><option value="carboidrato">Carboidrato</option>
+        <option value="fibra">Fibra</option><option value="vitamina">Vitamina/Mineral</option>
+        <option value="gordura">Gordura Saudável</option><option value="acucar">Açúcar/Ultraprocessado</option>
+      </select>
+    </div>
+    <button class="btn btn-yellow" onclick="addFood()">+ Adicionar</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Diário de Hoje</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--proto)"></div>Proteína</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--carbo)"></div>Carbo</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fibra)"></div>Fibra</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--vitam)"></div>Vitamina</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gordu)"></div>Gordura</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#bdc3c7"></div>Açúcar</div>
+    </div>
+    <div id="foodList"></div>
+  </div>
+</div>
+
+<!-- ══════════ PROGRESSÃO ══════════ -->
+<div id="progressao" class="section">
+  <div class="card">
+    <div class="card-title">Agendar Progressão de Carga</div>
+    <div class="form-row"><div class="label">Exercício / Máquina</div><input type="text" id="progEx" placeholder="Ex: Leg Press 45°"></div>
+    <div class="grid2">
+      <div class="form-row"><div class="label">Aumento (kg)</div><input type="number" id="progVal" placeholder="2.5" step="0.5" min="0.5"></div>
+      <div class="form-row"><div class="label">Data Alvo</div><input type="date" id="progDate"></div>
+    </div>
+    <div class="form-row"><div class="label">Observação</div><input type="text" id="progNote" placeholder="Ex: Semana de volume"></div>
+    <button class="btn btn-yellow" onclick="addProgression()">⚡ Agendar</button>
+  </div>
+  <div class="card"><div class="card-title">Agendadas</div><div id="progressionList"></div></div>
+</div>
+
+<!-- ══════════ MEDIDAS ══════════ -->
+<div id="medidas" class="section">
+  <div class="card">
+    <div class="card-title">Nova Medição</div>
+    <div class="form-row"><div class="label">Data</div><input type="date" id="measDate"></div>
+    <div class="grid2">
+      <div class="form-row"><div class="label">Peso (kg)</div><input type="number" id="measWeight" placeholder="80.5" step="0.1"></div>
+      <div class="form-row"><div class="label">% Gordura</div><input type="number" id="measFat" placeholder="15" step="0.1"></div>
+    </div>
+    <div class="grid3">
+      <div class="form-row"><div class="label">Braço</div><input type="number" id="measArm" placeholder="40" step="0.5"></div>
+      <div class="form-row"><div class="label">Cintura</div><input type="number" id="measWaist" placeholder="80" step="0.5"></div>
+      <div class="form-row"><div class="label">Peito</div><input type="number" id="measChest" placeholder="100" step="0.5"></div>
+    </div>
+    <div class="grid3">
+      <div class="form-row"><div class="label">Coxa</div><input type="number" id="measThigh" placeholder="60" step="0.5"></div>
+      <div class="form-row"><div class="label">Perna</div><input type="number" id="measCalf" placeholder="38" step="0.5"></div>
+      <div class="form-row"><div class="label">Ombro</div><input type="number" id="measShoulder" placeholder="115" step="0.5"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addMeasure()">💪 Salvar</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Histórico</div>
+    <div style="overflow-x:auto">
+      <table class="measure-table">
+        <thead><tr><th>Data</th><th>Peso</th><th>%G</th><th>Braço</th><th>Cin</th><th>Pei</th><th>Cxa</th><th></th></tr></thead>
+        <tbody id="measureBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="contingencyModal">
+  <div class="modal">
+    <div class="modal-title">Alterar Rotina de Hoje <button class="modal-close" onclick="closeContingency()">✕</button></div>
+    <div class="form-row"><div class="label">Novo grupo muscular</div><input type="text" id="contingencyGroup" placeholder="Ex: Costas + Bíceps"></div>
+    <div class="form-row"><div class="label">Motivo</div><input type="text" id="contingencyReason" placeholder="Ex: Academia lotada"></div>
+    <button class="btn btn-yellow" onclick="saveContingency()">✔ Aplicar</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeContingency()">Cancelar</button>
+  </div>
+</div>
+<div class="modal-overlay" id="editExModal">
+  <div class="modal">
+    <div class="modal-title">Editar Exercício <button class="modal-close" onclick="closeEditEx()">✕</button></div>
+    <div class="form-row"><div class="label">Nome</div><input type="text" id="editExName"></div>
+    <div class="grid3">
+      <div class="form-row"><div class="label">Séries</div><input type="number" id="editExSeries" min="1"></div>
+      <div class="form-row"><div class="label">Reps</div><input type="number" id="editExReps" min="1"></div>
+      <div class="form-row"><div class="label">Carga (kg)</div><input type="number" id="editExLoad" step="0.5"></div>
+    </div>
+    <button class="btn btn-yellow" onclick="saveEditEx()">✔ Salvar</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeEditEx()">Cancelar</button>
+  </div>
+</div>
+
+<!-- POP-UPS -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup" id="popupBox">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div class="popup-icon" id="popupIcon"></div>
+    <div class="popup-title" id="popupTitle"></div>
+    <div class="popup-body" id="popupBody"></div>
+    <button class="btn btn-yellow" onclick="closePopup()">Entendido!</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+// ══════════════════════════════════════════════════════════════
+// FOOD DATABASE — base 100g, macros corrigidos, categorias fixas
+// Regra de categorias:
+//   proteina = carnes, ovos, peixes, queijos, leites
+//   gordura  = óleos, manteiga, requeijão, abacate
+//   carboidrato = arroz, massas, pão, batatas, cereais
+//   fibra    = feijões, legumes, verduras, aveia
+//   vitamina = SOMENTE frutas
+//   acucar   = ultraprocessados, doces
+// ══════════════════════════════════════════════════════════════
+const FDB=[
+  // ── OVOS ──
+  {k:['ovo cru','ovo'],             ct:'proteina', kc:143,p:12.6,c:0.7,f:9.9, fe:1.8,zn:1.3,va:1,b12:1},
+  {k:['ovo cozido'],                ct:'proteina', kc:155,p:12.9,c:1.1,f:10.6,fe:1.8,zn:1.3,va:1,b12:1},
+  {k:['ovo frito'],                 ct:'proteina', kc:196,p:13.6,c:0.8,f:14.8,fe:1.9,zn:1.4,va:1,b12:1},
+  {k:['omelete'],                   ct:'proteina', kc:180,p:11.6,c:1.5,f:13.0,fe:1.7,zn:1.2,va:1,b12:1},
+  {k:['clara','claras'],            ct:'proteina', kc:52, p:10.9,c:0.7,f:0.2, fe:0.1,zn:0.0},
+  {k:['gema','gemas'],              ct:'gordura',  kc:322,p:15.9,c:3.6,f:26.5,fe:2.7,zn:2.3,va:1,b12:1},
+  // ── LEITES E DERIVADOS — cat:proteina (fonte proteica/cálcio) ──
+  {k:['leite integral','leite'],    ct:'proteina', kc:61, p:3.2, c:4.8,f:3.3, ca:1,zn:0.4,b12:1},
+  {k:['leite desnatado'],           ct:'proteina', kc:34, p:3.4, c:4.9,f:0.2, ca:1,b12:1},
+  {k:['leite em pó'],               ct:'proteina', kc:496,p:25.6,c:38.4,f:26.7,ca:1,b12:1},
+  {k:['iogurte natural'],           ct:'proteina', kc:61, p:3.5, c:4.7,f:3.3, ca:1,b12:1},
+  {k:['iogurte grego'],             ct:'proteina', kc:120,p:10.0,c:3.6,f:6.9, ca:1,b12:1},
+  {k:['iogurte de coco','iogurte coco'],ct:'gordura',kc:100,p:1.0,c:8.0,f:7.0},
+  {k:['coalhada'],                  ct:'proteina', kc:63, p:3.5, c:4.9,f:3.2, ca:1},
+  {k:['requeijão'],                 ct:'gordura',  kc:257,p:6.4, c:3.3,f:24.0,ca:1},
+  {k:['creme de leite'],            ct:'gordura',  kc:206,p:2.7, c:4.1,f:20.0},
+  {k:['manteiga'],                  ct:'gordura',  kc:717,p:0.9, c:0.1,f:81.1,va:1},
+  {k:['margarina'],                 ct:'gordura',  kc:720,p:0.1, c:0.1,f:80.0},
+  // ── QUEIJOS — cat:proteina ──
+  {k:['mussarela','queijo mussarela'],   ct:'proteina',kc:280,p:22.2,c:2.2,f:20.0,ca:1,zn:2.9,b12:1},
+  {k:['queijo coalho','queijo-coalho'],  ct:'proteina',kc:320,p:24.0,c:1.5,f:24.0,ca:1,zn:3.1,b12:1},
+  {k:['queijo minas'],              ct:'proteina', kc:264,p:17.4,c:3.2,f:20.0,ca:1,b12:1},
+  {k:['queijo prato'],              ct:'proteina', kc:360,p:23.2,c:1.5,f:28.0,ca:1,b12:1},
+  {k:['parmesão','queijo parmesão'],ct:'proteina', kc:431,p:38.5,c:4.1,f:29.2,ca:1,zn:3.9,b12:1},
+  {k:['ricota'],                    ct:'proteina', kc:174,p:11.3,c:3.0,f:12.5,ca:1},
+  {k:['provolone'],                 ct:'proteina', kc:351,p:25.6,c:2.1,f:27.0,ca:1,b12:1},
+  // ── ARROZ E CEREAIS ──
+  {k:['arroz branco cozido','arroz branco','arroz cozido','arroz'],ct:'carboidrato',kc:130,p:2.7,c:28.1,f:0.3},
+  {k:['arroz integral'],            ct:'carboidrato',kc:124,p:2.6,c:25.8,f:0.9},
+  {k:['arroz de leite'],            ct:'carboidrato',kc:140,p:3.0,c:28.0,f:2.0},
+  {k:['cuscuz nordestino','cuscuz'],ct:'carboidrato',kc:112,p:3.8,c:23.0,f:0.6},
+  {k:['milho cozido','milho'],      ct:'carboidrato',kc:96, p:3.4,c:21.3,f:1.5},
+  {k:['aveia'],                     ct:'fibra',    kc:394,p:13.9,c:65.6,f:7.0, fe:4.7,zn:4.0},
+  {k:['granola'],                   ct:'carboidrato',kc:450,p:9.0,c:68.0,f:16.0},
+  {k:['macarrão cozido','macarrão','massa cozida','massa','espaguete'],ct:'carboidrato',kc:130,p:4.5,c:26.0,f:0.9},
+  {k:['pão integral'],              ct:'carboidrato',kc:247,p:10.0,c:46.0,f:3.0, fe:2.5,zn:1.0},
+  {k:['pão francês','pão','pao'],   ct:'carboidrato',kc:300,p:8.5, c:58.0,f:3.5},
+  {k:['tapioca simples','tapioca'], ct:'carboidrato',kc:130,p:0.1, c:32.0,f:0.0},
+  {k:['tapioca com queijo','tapioca queijo'],ct:'carboidrato',kc:220,p:8.0,c:32.0,f:7.0},
+  // ── FEIJÕES — cat:fibra ──
+  {k:['feijão carioca','feijão','feijao'],ct:'fibra',kc:76,p:4.8,c:13.6,f:0.5, fe:2.4,zn:1.0,k_:1},
+  {k:['feijão preto'],              ct:'fibra',    kc:77, p:4.8,c:14.0,f:0.5, fe:2.4,zn:1.0},
+  {k:['feijão verde'],              ct:'fibra',    kc:70, p:4.1,c:12.7,f:0.4, fe:1.9},
+  {k:['feijão fradinho'],           ct:'fibra',    kc:82, p:5.7,c:14.7,f:0.6, fe:2.0},
+  {k:['feijão branco'],             ct:'fibra',    kc:91, p:6.3,c:16.0,f:0.4, fe:2.5},
+  {k:['lentilha'],                  ct:'fibra',    kc:93, p:6.3,c:16.5,f:0.4, fe:3.3,zn:1.3},
+  {k:['grão-de-bico','grão de bico','grao de bico'],ct:'fibra',kc:164,p:8.9,c:27.0,f:2.6,fe:2.9,zn:1.5},
+  // ── CARNES BOVINAS ──
+  {k:['patinho'],                   ct:'proteina', kc:133,p:21.0,c:0.0,f:4.8, fe:2.5,zn:5.0},
+  {k:['acém','acem'],               ct:'proteina', kc:144,p:19.0,c:0.0,f:7.0, fe:2.2,zn:4.8},
+  {k:['coxão mole','coxao mole'],   ct:'proteina', kc:170,p:21.0,c:0.0,f:9.0, fe:2.3,zn:5.2},
+  {k:['músculo','musculo'],         ct:'proteina', kc:154,p:20.0,c:0.0,f:8.0, fe:2.1,zn:4.9},
+  {k:['picanha'],                   ct:'proteina', kc:250,p:19.0,c:0.0,f:19.0,fe:1.9,zn:4.5},
+  {k:['costela'],                   ct:'proteina', kc:290,p:17.0,c:0.0,f:25.0,fe:1.8,zn:4.3},
+  {k:['contra-filé','contrafilé','contrafile'],ct:'proteina',kc:239,p:20.0,c:0.0,f:17.0,fe:2.0,zn:4.7},
+  {k:['alcatra'],                   ct:'proteina', kc:219,p:21.0,c:0.0,f:14.0,fe:2.1,zn:5.0},
+  {k:['carne boi','carne de boi','carne bovina','carne'],ct:'proteina',kc:200,p:20.0,c:0.0,f:13.0,fe:2.2,zn:4.8},
+  // ── MIÚDOS ──
+  {k:['fígado bovino','figado bovino','fígado','figado'],ct:'proteina',kc:135,p:21.0,c:3.9,f:3.6,fe:6.2,zn:4.4,va:1,b12:1},
+  {k:['coração bovino','coracao bovino'],ct:'proteina',kc:112,p:17.0,c:0.1,f:4.2,fe:4.8,zn:1.7,b12:1},
+  {k:['língua bovina','lingua bovina'],ct:'proteina',kc:224,p:17.0,c:0.0,f:17.0,fe:2.5,zn:3.0},
+  {k:['moela'],                     ct:'proteina', kc:154,p:25.0,c:0.0,f:5.6, fe:3.3,zn:2.9},
+  {k:['dobradinha'],                ct:'proteina', kc:94, p:15.0,c:0.2,f:3.2},
+  // ── CARNES DO NORDESTE ──
+  {k:['carne de sol'],              ct:'proteina', kc:250,p:22.0,c:0.0,f:18.0,fe:2.8,zn:4.5},
+  {k:['charque','carne charque'],   ct:'proteina', kc:230,p:28.0,c:0.0,f:13.0,fe:3.8,zn:5.2},
+  {k:['jabá'],                      ct:'proteina', kc:235,p:27.0,c:0.0,f:14.0,fe:3.5,zn:5.0},
+  {k:['buchada'],                   ct:'proteina', kc:190,p:18.0,c:2.1,f:12.0},
+  {k:['sarapatel'],                 ct:'proteina', kc:170,p:16.0,c:2.0,f:10.0,fe:4.1,zn:2.1},
+  {k:['panelada'],                  ct:'proteina', kc:140,p:15.0,c:1.5,f:8.0},
+  // ── FRANGO ──
+  {k:['peito cozido','frango cozido'],ct:'proteina',kc:165,p:31.0,c:0.0,f:3.6, zn:1.0},
+  {k:['peito grelhado','frango grelhado'],ct:'proteina',kc:170,p:32.0,c:0.0,f:3.8,zn:1.0},
+  {k:['sobrecoxa'],                 ct:'proteina', kc:215,p:24.0,c:0.0,f:13.0,zn:2.1},
+  {k:['asa de frango','asa'],       ct:'proteina', kc:203,p:18.0,c:0.0,f:14.0,zn:1.8},
+  {k:['frango assado'],             ct:'proteina', kc:239,p:27.0,c:0.0,f:14.0,zn:2.0},
+  {k:['frango empanado'],           ct:'carboidrato',kc:290,p:19.0,c:15.0,f:16.0},
+  {k:['frango','peito de frango'],  ct:'proteina', kc:167,p:31.0,c:0.0,f:3.7, zn:1.0},
+  // ── PEIXES ──
+  {k:['tilápia'],                   ct:'proteina', kc:129,p:26.0,c:0.0,f:2.7, zn:0.5},
+  {k:['sardinha'],                  ct:'proteina', kc:208,p:25.0,c:0.0,f:11.0,fe:2.7,zn:1.3,b12:1},
+  {k:['atum'],                      ct:'proteina', kc:144,p:30.0,c:0.0,f:2.0, fe:1.3,zn:0.5,b12:1},
+  {k:['pescada'],                   ct:'proteina', kc:91, p:19.0,c:0.0,f:1.0},
+  {k:['cavala'],                    ct:'proteina', kc:205,p:19.0,c:0.0,f:14.0,fe:1.3,b12:1},
+  {k:['camarão'],                   ct:'proteina', kc:99, p:24.0,c:0.2,f:0.3, fe:0.5,zn:1.6},
+  {k:['caranguejo'],                ct:'proteina', kc:97, p:19.0,c:0.0,f:2.0, fe:0.7,zn:3.5},
+  // ── ÓLEOS E GORDURAS ──
+  {k:['óleo de soja','oleo de soja'],ct:'gordura', kc:884,p:0.0,c:0.0,f:100.0},
+  {k:['óleo de milho','oleo de milho'],ct:'gordura',kc:884,p:0.0,c:0.0,f:100.0},
+  {k:['azeite','azeite de oliva'],  ct:'gordura',  kc:884,p:0.0,c:0.0,f:100.0},
+  {k:['banha de porco','banha'],    ct:'gordura',  kc:902,p:0.0,c:0.0,f:100.0},
+  {k:['óleo de coco','oleo de coco'],ct:'gordura', kc:892,p:0.0,c:0.0,f:100.0},
+  // ── RAÍZES E TUBÉRCULOS ──
+  {k:['batata inglesa','batata'],   ct:'carboidrato',kc:77,p:2.0,c:17.0,f:0.1},
+  {k:['batata doce','batata-doce'], ct:'carboidrato',kc:86,p:1.6,c:20.1,f:0.1, k_:1},
+  {k:['mandioca','macaxeira','aipim'],ct:'carboidrato',kc:160,p:0.6,c:38.1,f:0.3,k_:1},
+  {k:['macaxeira cozida'],          ct:'carboidrato',kc:125,p:0.6,c:30.0,f:0.3},
+  {k:['inhame'],                    ct:'carboidrato',kc:118,p:1.5,c:27.9,f:0.1},
+  {k:['cará'],                      ct:'carboidrato',kc:97, p:1.8,c:22.0,f:0.1},
+  // ── LEGUMES — cat:fibra ──
+  {k:['quiabo'],                    ct:'fibra',    kc:30, p:1.9,c:6.0,f:0.2},
+  {k:['chuchu'],                    ct:'fibra',    kc:19, p:0.8,c:4.5,f:0.1},
+  {k:['cenoura'],                   ct:'fibra',    kc:41, p:0.9,c:9.6,f:0.2, va:1},
+  {k:['beterraba'],                 ct:'fibra',    kc:43, p:1.6,c:9.6,f:0.2, fe:0.8},
+  {k:['abóbora','abobora'],         ct:'fibra',    kc:26, p:1.0,c:6.0,f:0.1, va:1},
+  {k:['abobrinha'],                 ct:'fibra',    kc:17, p:1.2,c:3.1,f:0.2},
+  {k:['berinjela'],                 ct:'fibra',    kc:25, p:1.0,c:5.9,f:0.2},
+  {k:['jiló','jilo'],               ct:'fibra',    kc:27, p:1.3,c:5.5,f:0.4},
+  {k:['maxixe'],                    ct:'fibra',    kc:14, p:0.8,c:3.0,f:0.1},
+  // ── VERDURAS — cat:fibra ──
+  {k:['alface'],                    ct:'fibra',    kc:15, p:1.4,c:2.2,f:0.2},
+  {k:['couve'],                     ct:'fibra',    kc:27, p:2.1,c:4.5,f:0.4, fe:1.4,va:1},
+  {k:['espinafre'],                 ct:'fibra',    kc:23, p:2.9,c:3.6,f:0.4, fe:2.7,va:1},
+  {k:['agrião'],                    ct:'fibra',    kc:11, p:1.6,c:1.3,f:0.1, fe:0.5},
+  {k:['rúcula','rucula'],           ct:'fibra',    kc:25, p:2.6,c:3.7,f:0.7, fe:1.5},
+  {k:['repolho'],                   ct:'fibra',    kc:25, p:1.3,c:5.8,f:0.1},
+  {k:['tomate'],                    ct:'fibra',    kc:18, p:0.9,c:3.9,f:0.2},
+  {k:['brócolis','brocolis'],       ct:'fibra',    kc:34, p:2.8,c:6.6,f:0.4, fe:0.7,va:1},
+  // ── FRUTAS — SOMENTE vitamina ──
+  {k:['banana'],                    ct:'vitamina', kc:89, p:1.1,c:22.8,f:0.3, k_:1},
+  {k:['maçã','maca'],               ct:'vitamina', kc:52, p:0.3,c:13.8,f:0.2},
+  {k:['laranja'],                   ct:'vitamina', kc:47, p:0.9,c:11.8,f:0.1},
+  {k:['manga'],                     ct:'vitamina', kc:60, p:0.8,c:15.0,f:0.4, va:1},
+  {k:['mamão','mamao'],             ct:'vitamina', kc:43, p:0.5,c:10.8,f:0.1, va:1},
+  {k:['melancia'],                  ct:'vitamina', kc:30, p:0.6,c:7.6,f:0.2},
+  {k:['melão','melao'],             ct:'vitamina', kc:34, p:0.8,c:8.2,f:0.2},
+  {k:['goiaba'],                    ct:'vitamina', kc:68, p:2.5,c:14.3,f:1.0, va:1},
+  {k:['acerola'],                   ct:'vitamina', kc:32, p:0.8,c:7.7,f:0.2},
+  {k:['caju'],                      ct:'vitamina', kc:43, p:0.7,c:10.2,f:0.2},
+  {k:['abacaxi'],                   ct:'vitamina', kc:50, p:0.5,c:13.1,f:0.1},
+  {k:['coco'],                      ct:'gordura',  kc:354,p:3.3,c:15.2,f:33.5,k_:1},
+  {k:['abacate'],                   ct:'gordura',  kc:160,p:2.0,c:8.5,f:14.7, k_:1},
+  {k:['água de coco','agua de coco'],ct:'vitamina',kc:19, p:0.7,c:3.7,f:0.2, k_:1},
+  {k:['morango'],                   ct:'vitamina', kc:32, p:0.7,c:7.7,f:0.3},
+  {k:['uva'],                       ct:'vitamina', kc:69, p:0.6,c:18.1,f:0.2},
+  {k:['kiwi'],                      ct:'vitamina', kc:61, p:1.1,c:14.7,f:0.5},
+  {k:['pêra','pera'],               ct:'vitamina', kc:57, p:0.4,c:15.2,f:0.1},
+  // ── ALIMENTOS TÍPICOS DO NORDESTE ──
+  {k:['baião de dois','baiao de dois'],ct:'carboidrato',kc:150,p:6.0,c:23.0,f:4.0},
+  {k:['paçoca nordestina','pacoca'],ct:'carboidrato',kc:390,p:12.0,c:58.0,f:14.0},
+  {k:['carne de sol com macaxeira'],ct:'proteina', kc:220,p:18.0,c:18.0,f:8.0},
+  {k:['tapioca com manteiga'],      ct:'carboidrato',kc:200,p:0.2,c:32.0,f:7.5},
+  {k:['cuscuz com manteiga'],       ct:'carboidrato',kc:160,p:3.5,c:26.0,f:5.5},
+  {k:['cuscuz com ovo','cuscuz ovo'],ct:'proteina',kc:210,p:9.0,c:23.0,f:9.0},
+  {k:['cuscuz com queijo coalho','cuscuz queijo'],ct:'proteina',kc:250,p:12.0,c:23.0,f:12.0},
+  {k:['mungunzá','mungunza'],       ct:'carboidrato',kc:120,p:3.5,c:22.0,f:2.5},
+  {k:['canjica'],                   ct:'carboidrato',kc:140,p:3.0,c:28.0,f:2.0},
+  {k:['pamonha'],                   ct:'carboidrato',kc:170,p:3.5,c:32.0,f:3.5},
+  {k:['pé-de-moleque','pe de moleque','pe-de-moleque'],ct:'acucar',kc:503,p:14.0,c:55.0,f:27.0},
+  // ── SALADAS E ACOMPANHAMENTOS ──
+  {k:['vinagrete'],                 ct:'fibra',    kc:30, p:0.5,c:5.0,f:1.0},
+  {k:['farofa'],                    ct:'carboidrato',kc:400,p:5.0,c:68.0,f:14.0},
+  {k:['maionese'],                  ct:'gordura',  kc:680,p:1.3,c:3.5,f:74.0},
+  {k:['purê de batata','pure de batata'],ct:'carboidrato',kc:88,p:1.9,c:16.0,f:3.5},
+  {k:['salpicão'],                  ct:'proteina', kc:180,p:8.0,c:12.0,f:11.0},
+  {k:['picles'],                    ct:'fibra',    kc:11, p:0.4,c:2.3,f:0.1},
+  // ── EXTRAS ──
+  {k:['whey protein','whey'],       ct:'proteina', kc:380,p:80.0,c:7.5,f:4.0, zn:2.0},
+  {k:['pasta de amendoim','manteiga de amendoim'],ct:'gordura',kc:590,p:24.0,c:20.0,f:50.0,zn:2.9},
+  {k:['amendoim'],                  ct:'gordura',  kc:567,p:25.8,c:16.1,f:49.2,zn:3.3},
+  {k:['chocolate amargo','chocolate'],ct:'acucar', kc:546,p:5.5,c:60.0,f:31.0,fe:3.1,zn:1.6},
+  {k:['refrigerante','coca','pepsi','soda'],ct:'acucar',kc:42,p:0.0,c:11.0,f:0.0},
+  {k:['sorvete'],                   ct:'acucar',   kc:200,p:3.5,c:23.0,f:11.0},
+  {k:['castanha do pará','castanha'],ct:'gordura', kc:656,p:14.3,c:12.3,f:66.4},
+  {k:['nozes'],                     ct:'gordura',  kc:654,p:15.2,c:13.7,f:65.2},
+];
+
+const CAT_LABELS={proteina:'Proteína',carboidrato:'Carbo',fibra:'Fibra',vitamina:'Vitamina',gordura:'Gordura',acucar:'Açúcar'};
+const CAT_COLORS={proteina:'var(--proto)',carboidrato:'var(--carbo)',fibra:'var(--fibra)',vitamina:'var(--vitam)',gordura:'var(--gordu)',acucar:'#bdc3c7'};
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+const DAYS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const DAYS_SHORT=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+function getToday(){const d=new Date().getDay();return d===0?6:d-1}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+function nowTimeStr(){const n=new Date();return`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`}
+function getCurrentMonth(){return new Date().getMonth()}
+function formatDate(s){if(!s)return'—';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`}
+function ls_get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function ls_set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function toast(msg,dur=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur)}
+function timeToMin(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m}
+function minToStr(m){return`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`}
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let activeTrainingWeek=ls_get('activeTrainingWeek',1);
+let state={
+  goal:ls_get('goal','bulking'),
+  selectedDay:getToday(),
+  dayGroups:{w1:ls_get('dayGroups_w1',{}),w2:ls_get('dayGroups_w2',{})},
+  exercises:{w1:ls_get('exercises_w1',{}),w2:ls_get('exercises_w2',{})},
+  dayObs:{w1:ls_get('dayObs_w1',{}),w2:ls_get('dayObs_w2',{})},
+  contingency:ls_get('contingency',{}),
+  foods:ls_get('foods',{}),
+  progressions:ls_get('progressions',[]),
+  measures:ls_get('measures',[]),
+  profile:ls_get('profile',{weight:'',bf:'',height:'',sex:'m',activity:'1.55'}),
+  monthTracker:ls_get('monthTracker',{}),
+  viewMonth:getCurrentMonth(),
+  creatine:ls_get('creatine',{date:'',done:false}),
+  showSession:ls_get('showSession',{active:false,startTime:null,startMs:null,endTime:null,endMs:null}),
+  popupsSeen:ls_get('popupsSeen',{}),
+};
+function wk(){return'w'+activeTrainingWeek}
+function getDG(){return state.dayGroups[wk()]}
+function getEX(){return state.exercises[wk()]}
+function getDO(){return state.dayObs[wk()]}
+function saveEX(){ls_set('exercises_'+wk(),state.exercises[wk()])}
+function saveDG(){ls_set('dayGroups_'+wk(),state.dayGroups[wk()])}
+function saveDO(){ls_set('dayObs_'+wk(),state.dayObs[wk()])}
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');if(btn)btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// GOAL
+// ══════════════════════════════════════════════════════════════
+function toggleGoal(){state.goal=state.goal==='bulking'?'cutting':'bulking';ls_set('goal',state.goal);renderGoal();calcTDEE()}
+function setGoal(g){state.goal=g;ls_set('goal',g);renderGoal();calcTDEE()}
+function renderGoal(){
+  const btn=document.getElementById('goalBtn'),desc=document.getElementById('goalDesc');
+  if(state.goal==='bulking'){btn.textContent='BULKING';btn.className='goal-badge';if(desc)desc.textContent='🔥 Foco em ganho — maximize calorias e proteínas'}
+  else{btn.textContent='CUTTING';btn.className='goal-badge cutting';if(desc)desc.textContent='❄️ Foco em definição — déficit calórico, proteína alta'}
+}
+
+// ══════════════════════════════════════════════════════════════
+// HORA DO SHOW — tempo real sem horário fixo
+// ══════════════════════════════════════════════════════════════
+let showTimerInterval=null;
+function startShow(){
+  const now=new Date();
+  state.showSession={active:true,startTime:nowTimeStr(),startMs:now.getTime(),endTime:null,endMs:null};
+  ls_set('showSession',state.showSession);
+  renderShowCard();
+  checkPreWorkoutPopup();
+  toast('⚡ TREINO INICIADO!',3000);
+}
+function endShow(){
+  const now=new Date();
+  state.showSession.active=false;
+  state.showSession.endTime=nowTimeStr();
+  state.showSession.endMs=now.getTime();
+  ls_set('showSession',state.showSession);
+  clearInterval(showTimerInterval);showTimerInterval=null;
+  renderShowCard();
+  const durMin=Math.round((state.showSession.endMs-state.showSession.startMs)/60000);
+  setTimeout(()=>showPopupPostWorkout(durMin),500);
+  setTimeout(()=>showPopupSleep(durMin),4000);
+}
+function renderShowCard(){
+  const s=state.showSession;
+  const startBtn=document.getElementById('showStartBtn');
+  const endBtn=document.getElementById('showEndBtn');
+  const statusEl=document.getElementById('showStatus');
+  const timerEl=document.getElementById('showTimerDisplay');
+  const card=document.getElementById('showCard');
+  clearInterval(showTimerInterval);showTimerInterval=null;
+  if(s.active){
+    startBtn.style.display='none';endBtn.style.display='flex';
+    statusEl.textContent='🔥 TREINO EM ANDAMENTO — iniciado '+s.startTime;
+    card.classList.add('show-active');
+    showTimerInterval=setInterval(()=>{
+      const elapsed=Math.floor((Date.now()-state.showSession.startMs)/1000);
+      const m=Math.floor(elapsed/60),sec=elapsed%60;
+      timerEl.textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    },1000);
+  }else if(s.endTime){
+    startBtn.style.display='flex';endBtn.style.display='none';
+    startBtn.textContent='▶ NOVO TREINO';
+    const durMin=s.startMs?Math.round((s.endMs-s.startMs)/60000):0;
+    statusEl.textContent=`✅ Encerrado ${s.startTime}→${s.endTime} · ${durMin} min`;
+    timerEl.textContent='✅ '+minToStr(durMin);
+    card.classList.remove('show-active');
+  }else{
+    startBtn.style.display='flex';endBtn.style.display='none';
+    startBtn.textContent='▶ INICIAR TREINO';
+    statusEl.textContent='Clique para iniciar e registrar o horário exato';
+    timerEl.textContent='—';
+    card.classList.remove('show-active');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// TRAINING WEEK TOGGLE
+// ══════════════════════════════════════════════════════════════
+function selectTrainingWeek(n){
+  activeTrainingWeek=n;ls_set('activeTrainingWeek',n);
+  document.getElementById('toggleW1').classList.toggle('active',n===1);
+  document.getElementById('toggleW2').classList.toggle('active',n===2);
+  document.getElementById('weekGridTitle').textContent=n===1?'Semana 1 — Dias':'Semana 2 — Dias';
+  renderWeekGrid();renderDayGroup();renderDayTraining();renderMuscleVolume();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MONTH TRACKER
+// ══════════════════════════════════════════════════════════════
+function monthKey(i){return new Date().getFullYear()+'-'+String(i+1).padStart(2,'0')}
+function onMonthChange(){state.viewMonth=parseInt(document.getElementById('monthSelect').value);renderWeekChecks()}
+function renderWeekChecks(){
+  const key=monthKey(state.viewMonth);
+  const checks=state.monthTracker[key]||[false,false,false,false];
+  document.getElementById('weekChecks').innerHTML=[0,1,2,3].map(i=>`
+    <div class="week-check-item ${checks[i]?'done':''}" onclick="toggleWeekCheck(${i})">
+      <div class="wc-label">Semana</div><div class="wc-num">${i+1}</div>
+      <div class="wc-icon">${checks[i]?'✅':'⬜'}</div>
+    </div>`).join('');
+}
+function toggleWeekCheck(i){
+  const key=monthKey(state.viewMonth);
+  if(!state.monthTracker[key])state.monthTracker[key]=[false,false,false,false];
+  state.monthTracker[key][i]=!state.monthTracker[key][i];
+  ls_set('monthTracker',state.monthTracker);renderWeekChecks();
+  toast(state.monthTracker[key][i]?`Semana ${i+1} concluída! 💪`:`Semana ${i+1} desmarcada`);
+}
+
+// ══════════════════════════════════════════════════════════════
+// WEEK GRID + DAY
+// ══════════════════════════════════════════════════════════════
+function renderWeekGrid(){
+  const grid=document.getElementById('weekGrid'),today=getToday(),groups=getDG(),exs=getEX();
+  grid.innerHTML='';
+  DAYS_SHORT.forEach((d,i)=>{
+    const cont=state.contingency[todayStr()];
+    const group=(i===today&&cont)?cont.group:(groups[i]||'');
+    const pill=document.createElement('div');
+    pill.className='day-pill'+(i===state.selectedDay?' active-day':'')+(i===today?' today':'');
+    pill.innerHTML=`<div class="day-name">${d}</div>${group?`<div class="day-group">${group.substring(0,10)}</div>`:''}${(exs[i]||[]).length?'<div class="day-dot"></div>':''}`;
+    pill.onclick=()=>selectDay(i);grid.appendChild(pill);
+  });
+}
+function selectDay(i){state.selectedDay=i;renderWeekGrid();renderDayGroup();renderDayTraining()}
+function renderDayGroup(){
+  const i=state.selectedDay,groups=getDG();
+  const cont=state.contingency[todayStr()];
+  const group=(i===getToday()&&cont)?cont.group:(groups[i]||'');
+  document.getElementById('selectedDayTitle').textContent=DAYS[i];
+  document.getElementById('selectedDayGroup').textContent=group||'(sem grupo definido)';
+  document.getElementById('todayTag').style.display=i===getToday()?'inline-block':'none';
+  document.getElementById('dayGroupEditor').style.display='block';
+  document.getElementById('editDayName').textContent=DAYS[i];
+  document.getElementById('dayGroupInput').value=groups[i]||'';
+}
+function saveDayGroup(){
+  state.dayGroups[wk()][state.selectedDay]=document.getElementById('dayGroupInput').value.trim();
+  saveDG();renderWeekGrid();renderDayGroup();toast('Grupo salvo!');
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXERCISE
+// ══════════════════════════════════════════════════════════════
+let editingExIdx=null;
+function addExercise(){
+  const name=document.getElementById('exName').value.trim();
+  if(!name){toast('Digite o nome do exercício');return}
+  const series=parseInt(document.getElementById('exSeries').value)||0;
+  const reps=parseInt(document.getElementById('exReps').value)||0;
+  const load=parseFloat(document.getElementById('exLoad').value)||0;
+  if(!state.exercises[wk()][state.selectedDay])state.exercises[wk()][state.selectedDay]=[];
+  state.exercises[wk()][state.selectedDay].push({id:Date.now(),name,series,reps,load});
+  saveEX();['exName','exSeries','exReps','exLoad'].forEach(id=>document.getElementById(id).value='');
+  renderDayTraining();renderWeekGrid();renderMuscleVolume();toast('Exercício adicionado!');
+}
+function renderDayTraining(){
+  const list=document.getElementById('exerciseList');
+  const exs=getEX()[state.selectedDay]||[];
+  const today=getToday(),td=todayStr();
+  const tProgs=state.progressions.filter(p=>p.date===td&&!p.done);
+  if(!exs.length){list.innerHTML='<div class="empty"><div class="empty-icon">🦸</div>Nenhum exercício</div>';
+  }else{
+    list.innerHTML=exs.map((ex,idx)=>{
+      const mp=tProgs.find(p=>ex.name.toLowerCase().includes(p.ex.toLowerCase())||p.ex.toLowerCase().includes(ex.name.toLowerCase()));
+      const isp=state.selectedDay===today&&mp;
+      return`<div class="exercise-item ${isp?'prog-highlight':''}">
+        ${isp?`<div class="prog-badge">⚡ +${mp.val}kg</div>`:''}
+        <div class="exercise-info">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-meta">
+            <span><span class="badge-series">${ex.series}x</span></span>
+            <span><span class="badge-reps">${ex.reps}</span> reps</span>
+            <span><span class="badge-load">${ex.load}kg</span></span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+          <button class="btn btn-ghost btn-sm" onclick="openEditEx(${idx})">✏️</button>
+          <button class="btn-danger" onclick="removeExercise(${idx})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('dayObs').value=getDO()[state.selectedDay]||'';
+}
+function removeExercise(idx){state.exercises[wk()][state.selectedDay].splice(idx,1);saveEX();renderDayTraining();renderWeekGrid();renderMuscleVolume()}
+function openEditEx(idx){
+  editingExIdx=idx;const ex=getEX()[state.selectedDay][idx];
+  document.getElementById('editExName').value=ex.name;
+  document.getElementById('editExSeries').value=ex.series;
+  document.getElementById('editExReps').value=ex.reps;
+  document.getElementById('editExLoad').value=ex.load;
+  document.getElementById('editExModal').classList.add('open');
+}
+function closeEditEx(){document.getElementById('editExModal').classList.remove('open');editingExIdx=null}
+function saveEditEx(){
+  if(editingExIdx===null)return;
+  const ex=getEX()[state.selectedDay][editingExIdx];
+  ex.name=document.getElementById('editExName').value.trim()||ex.name;
+  ex.series=parseInt(document.getElementById('editExSeries').value)||ex.series;
+  ex.reps=parseInt(document.getElementById('editExReps').value)||ex.reps;
+  ex.load=parseFloat(document.getElementById('editExLoad').value)??ex.load;
+  saveEX();closeEditEx();renderDayTraining();toast('Atualizado!');
+}
+function saveDayObs(){state.dayObs[wk()][state.selectedDay]=document.getElementById('dayObs').value;saveDO()}
+
+// ══════════════════════════════════════════════════════════════
+// MUSCLE VOLUME
+// ══════════════════════════════════════════════════════════════
+function renderMuscleVolume(){
+  const muscles={},groups=getDG(),exs=getEX();
+  Object.keys(exs).forEach(day=>{
+    const g=groups[day]||'',list=exs[day]||[];
+    if(!g||!list.length)return;
+    const sets=list.reduce((s,e)=>s+(e.series||0),0);
+    const key=g.split('+')[0].trim().substring(0,15);
+    muscles[key]=(muscles[key]||0)+sets;
+  });
+  const panel=document.getElementById('muscleVolumePanel');
+  const entries=Object.entries(muscles);
+  if(!entries.length){panel.innerHTML='<div class="empty" style="padding:12px">Defina grupos nos dias</div>';return}
+  const max=Math.max(...entries.map(e=>e[1]));
+  panel.innerHTML=entries.map(([m,v])=>`
+    <div class="muscle-row">
+      <div class="muscle-name">${m}</div>
+      <div class="muscle-bar-wrap"><div class="muscle-bar-fill" style="width:${Math.round(v/max*100)}%"></div></div>
+      <div style="width:60px;text-align:right;font-size:11px;color:var(--yellow);font-weight:700">${v} séries</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CONTINGENCY
+// ══════════════════════════════════════════════════════════════
+function openContingency(){
+  const ex=state.contingency[todayStr()];
+  document.getElementById('contingencyGroup').value=ex?.group||'';
+  document.getElementById('contingencyReason').value=ex?.reason||'';
+  document.getElementById('contingencyModal').classList.add('open');
+}
+function closeContingency(){document.getElementById('contingencyModal').classList.remove('open')}
+function saveContingency(){
+  const group=document.getElementById('contingencyGroup').value.trim();
+  if(!group){toast('Informe o grupo');return}
+  state.contingency[todayStr()]={group,reason:document.getElementById('contingencyReason').value.trim()};
+  ls_set('contingency',state.contingency);closeContingency();renderWeekGrid();renderDayGroup();toast('Rotina alterada!');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CREATINE — single checkbox, reset meia-noite
+// ══════════════════════════════════════════════════════════════
+function checkCreatineReset(){
+  const today=todayStr();
+  if(state.creatine.date!==today){state.creatine={date:today,done:false};ls_set('creatine',state.creatine)}
+}
+function renderCreatine(){
+  checkCreatineReset();
+  const cb=document.getElementById('creatineCb');
+  const sub=document.getElementById('creatineSub');
+  if(state.creatine.done){
+    cb.textContent='✅';cb.classList.add('checked');
+    sub.textContent='Tomada hoje ✓ — resetará à meia-noite';
+  }else{
+    cb.textContent='⬜';cb.classList.remove('checked');
+    sub.textContent='Marque ao tomar hoje';
+  }
+}
+function toggleCreatine(){
+  checkCreatineReset();
+  state.creatine.done=!state.creatine.done;
+  ls_set('creatine',state.creatine);renderCreatine();
+  toast(state.creatine.done?'💊 Creatina registrada!':'Creatina desmarcada');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PROFILE + TDEE
+// ══════════════════════════════════════════════════════════════
+function saveProfile(){
+  state.profile={weight:document.getElementById('profWeight').value,bf:document.getElementById('profBF').value,height:document.getElementById('profHeight').value,sex:document.getElementById('profSex').value,activity:document.getElementById('profActivity').value};
+  ls_set('profile',state.profile);
+}
+function loadProfile(){
+  const p=state.profile;
+  document.getElementById('profWeight').value=p.weight||'';
+  document.getElementById('profBF').value=p.bf||'';
+  document.getElementById('profHeight').value=p.height||'';
+  document.getElementById('profSex').value=p.sex||'m';
+  document.getElementById('profActivity').value=p.activity||'1.55';
+}
+function calcTDEE(){
+  const p=state.profile,w=parseFloat(p.weight),h=parseFloat(p.height),bf=parseFloat(p.bf),act=parseFloat(p.activity)||1.55;
+  const el=document.getElementById('tdeeVal'),gl=document.getElementById('tdeeGoalLbl');
+  if(!w||!h){el.textContent='— kcal';gl.textContent='';return null}
+  let bmr;
+  if(bf){const lm=w*(1-bf/100);bmr=370+21.6*lm}
+  else{if(p.sex==='m')bmr=10*w+6.25*h-5*30+5;else bmr=10*w+6.25*h-5*30-161}
+  const tdee=Math.round(bmr*act);
+  const target=state.goal==='bulking'?tdee+300:tdee-400;
+  el.textContent=target+' kcal';gl.textContent=state.goal==='bulking'?'Superávit +300 kcal':'Déficit -400 kcal';
+  return target;
+}
+
+// ══════════════════════════════════════════════════════════════
+// FOOD PARSING — multi-item via vírgula + sintaxe Qtd|Unid|Alimento
+// ══════════════════════════════════════════════════════════════
+const UNIT_G={g:1,gramas:1,grama:1,kg:1000,kilo:1000,ml:1,l:1000,litro:1000,litros:1000};
+const UNIT_VOL={colher:15,colheres:15,col:15,'colher de sopa':15,'col sopa':15,'colher de chá':5,'col chá':5,copo:200,xícara:200,xicara:200,pote:170,fatia:30,unidade:100,un:100,barra:40,dose:30,scoop:30,porção:100,porcao:100};
+const MODS_ZERO=['zero açúcar','zero carbo','zero carboidrato','diet','light','sem açúcar','sem gordura'];
+
+function parseSingle(raw){
+  raw=raw.trim();
+  let mods=[];
+  const rawLow=raw.toLowerCase();
+  MODS_ZERO.forEach(m=>{if(rawLow.includes(m)){mods.push(m);raw=raw.toLowerCase().replace(m,'').trim()}});
+  raw=raw.trim();
+
+  let grams=null,qty=1,foodName=raw;
+
+  // [Qtd][g|kg|ml|l][espaço][alimento]
+  let m=raw.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|gramas?|ml|litros?|l)\s+(.+)$/i);
+  if(m){
+    const n=parseFloat(m[1].replace(',','.'));
+    const unit=m[2].toLowerCase();
+    grams=n*(UNIT_G[unit]??1);
+    foodName=m[3].trim();
+  } else {
+    // [Qtd][espaço][unidade_palavra][espaço][alimento]
+    m=raw.match(/^(\d+(?:[.,]\d+)?)\s+(colheres?\s+de\s+(?:sopa|chá)|colheres?|col\.?\s*(?:sopa|chá)?|copo|xícaras?|xicaras?|potes?|fatias?|unidades?|barras?|doses?|scoops?|porções?|porcoes?|un)\s+(.+)$/i);
+    if(m){
+      const n=parseFloat(m[1].replace(',','.'));
+      const unit=m[2].toLowerCase().replace(/\./g,'').trim();
+      let factor=100;
+      for(const[k,v]of Object.entries(UNIT_VOL)){if(unit.startsWith(k)){factor=v;break}}
+      grams=n*factor;foodName=m[3].trim();
+    } else {
+      // [Qtd][espaço][alimento]
+      m=raw.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);
+      if(m){qty=parseFloat(m[1].replace(',','.'));foodName=m[2].trim();}
+    }
+  }
+  return{grams,qty,foodName:foodName.toLowerCase(),mods};
+}
+
+function findEntry(name){
+  name=name.toLowerCase().trim();
+  // exact first
+  for(const e of FDB){for(const k of e.k){if(name===k)return e}}
+  // partial
+  for(const e of FDB){for(const k of e.k){if(name.includes(k)||k.includes(name))return e}}
+  return null;
+}
+
+// Peso padrão por item contável (g)
+const COUNTABLE_W={
+  'ovo':55,'ovo cozido':55,'ovo frito':55,'omelete':150,'clara':17,'gema':17,
+  'banana':100,'maçã':130,'laranja':150,'manga':200,'mamão':200,'goiaba':80,
+  'caju':60,'kiwi':80,'pêra':150,'morango':12,
+  'batata doce':150,'batata inglesa':120,'cenoura':80,'tomate':120,
+};
+
+function calcEntry(raw){
+  const{grams,qty,foodName,mods}=parseSingle(raw);
+  const entry=findEntry(foodName);
+  if(!entry)return{kcal:0,p:0,c:0,f:0,cat:null,entry:null,mods,foodName};
+  // scale: base 100g
+  let scale;
+  if(grams!=null){
+    scale=grams/100;
+  }else{
+    const baseG=COUNTABLE_W[entry.k[0]]??COUNTABLE_W[foodName]??100;
+    scale=(qty*baseG)/100;
+  }
+  let kcal=Math.round(entry.kc*scale);
+  let p=Math.round(entry.p*scale*10)/10;
+  let c=Math.round(entry.c*scale*10)/10;
+  let f=Math.round(entry.f*scale*10)/10;
+  if(mods.length){kcal=Math.max(5,Math.round(kcal*0.5));c=Math.round(c*0.1);f=Math.round(f*0.5)}
+  return{
+    kcal,p,c,f,
+    fe:entry.fe?Math.round(entry.fe*scale*10)/10:0,
+    zn:entry.zn?Math.round(entry.zn*scale*10)/10:0,
+    va:!!entry.va,k_:!!entry.k_,ca:!!entry.ca,b12:!!entry.b12,
+    cat:entry.ct,entry,mods,foodName,scale
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
+// FOOD UI — multi-item via vírgula
+// ══════════════════════════════════════════════════════════════
+let currentFoodData=null,currentFoodCat=null;
+
+function autoClassify(){
+  const raw=document.getElementById('foodInput').value.trim();
+  const prev=document.getElementById('classifyPreview');
+  const manualR=document.getElementById('manualClassRow');
+  if(!raw){prev.style.display='none';manualR.style.display='none';currentFoodCat=null;currentFoodData=null;return}
+
+  // Split por vírgula
+  const parts=raw.split(',').map(s=>s.trim()).filter(Boolean);
+  const results=parts.map(p=>calcEntry(p));
+  const allFound=results.every(r=>r.cat);
+
+  if(allFound||results.some(r=>r.cat)){
+    const lines=results.map(r=>{
+      const icon={proteina:'🔴',carboidrato:'🟠',fibra:'🟢',vitamina:'🟡',gordura:'🟤',acucar:'⚪'}[r.cat]||'❓';
+      return r.cat
+        ?`${icon} <strong>${r.foodName}</strong> — ${CAT_LABELS[r.cat]} · ~${r.kcal} kcal · P:${r.p}g C:${r.c}g G:${r.f}g`
+        :`❓ <strong>${r.foodName}</strong> — não identificado`;
+    }).join('<br>');
+    prev.style.display='block';
+    prev.style.background='rgba(39,174,96,0.12)';
+    prev.style.border='1.5px solid var(--fibra)';
+    prev.innerHTML=lines;
+    manualR.style.display=results.some(r=>!r.cat)?'block':'none';
+    currentFoodData=results;
+    currentFoodCat='multi';
+  }else{
+    prev.style.display='block';
+    prev.style.background='rgba(241,196,15,0.1)';
+    prev.style.border='1.5px solid var(--yellow)';
+    prev.innerHTML='⚠️ Alimento não identificado — classifique manualmente';
+    manualR.style.display='block';
+    currentFoodCat=null;currentFoodData=null;
+  }
+}
+
+function addFood(){
+  const raw=document.getElementById('foodInput').value.trim();
+  if(!raw){toast('Digite um alimento');return}
+  const date=todayStr();
+  if(!state.foods[date])state.foods[date]=[];
+
+  if(currentFoodCat==='multi'&&currentFoodData){
+    // Adiciona cada item da lista
+    currentFoodData.forEach(r=>{
+      if(!r.cat){
+        const manualCat=document.getElementById('manualClass').value;
+        if(manualCat)state.foods[date].push({id:Date.now()+Math.random(),name:r.foodName,cat:manualCat,kcal:0,p:0,c:0,f:0,fe:0,zn:0,va:false,k_:false,ca:false,b12:false,time:nowTimeStr()});
+      }else{
+        state.foods[date].push({id:Date.now()+Math.random(),name:raw.split(',').find(p=>p.toLowerCase().includes(r.foodName.substring(0,6)))||r.foodName,cat:r.cat,kcal:r.kcal,p:r.p,c:r.c,f:r.f,fe:r.fe||0,zn:r.zn||0,va:!!r.va,k_:!!r.k_,ca:!!r.ca,b12:!!r.b12,time:nowTimeStr()});
+      }
+    });
+    const totalKcal=currentFoodData.reduce((s,r)=>s+(r.kcal||0),0);
+    toast(`+${totalKcal} kcal · ${currentFoodData.filter(r=>r.cat).length} item(ns) adicionado(s)!`);
+  }else if(!currentFoodCat){
+    const cat=document.getElementById('manualClass').value;
+    if(!cat){toast('Classifique o alimento');return}
+    state.foods[date].push({id:Date.now(),name:raw,cat,kcal:0,p:0,c:0,f:0,fe:0,zn:0,va:false,k_:false,ca:false,b12:false,time:nowTimeStr()});
+    toast('Alimento adicionado (manual)!');
+  }
+
+  ls_set('foods',state.foods);
+  document.getElementById('foodInput').value='';
+  document.getElementById('classifyPreview').style.display='none';
+  document.getElementById('manualClassRow').style.display='none';
+  document.getElementById('manualClass').value='';
+  currentFoodCat=null;currentFoodData=null;
+  renderFoodList();renderKcalPanel();
+  setTimeout(checkDailyPopups,600);
+}
+
+function renderFoodList(){
+  const date=todayStr(),foods=state.foods[date]||[];
+  const list=document.getElementById('foodList');
+  if(!foods.length){list.innerHTML='<div class="empty"><div class="empty-icon">🍽️</div>Nenhum alimento hoje</div>';return}
+  list.innerHTML=foods.map((f,idx)=>`
+    <div class="food-item ${f.cat}">
+      <div class="food-left">
+        <div class="food-name">${f.name}</div>
+        <div class="food-kcal">${f.kcal>0?'~'+f.kcal+' kcal':''} ${f.p?`· P:${f.p}g C:${f.c}g G:${f.f}g`:''}</div>
+        <div class="food-time">${f.time?'⏱ '+f.time:''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+        <span class="food-cat">${CAT_LABELS[f.cat]||f.cat}</span>
+        <button class="btn-danger" onclick="removeFood(${idx})">✕</button>
+      </div>
+    </div>`).join('');
+}
+function removeFood(idx){
+  const date=todayStr();state.foods[date].splice(idx,1);
+  ls_set('foods',state.foods);renderFoodList();renderKcalPanel();
+}
+
+function renderKcalPanel(){
+  const date=todayStr(),foods=state.foods[date]||[];
+  const totKcal=foods.reduce((s,f)=>s+(f.kcal||0),0);
+  const totP=foods.reduce((s,f)=>s+(f.p||0),0);
+  const totC=foods.reduce((s,f)=>s+(f.c||0),0);
+  const totF=foods.reduce((s,f)=>s+(f.f||0),0);
+  document.getElementById('kcalTotal').textContent=totKcal;
+  document.getElementById('macroProto').textContent=Math.round(totP)+'g';
+  document.getElementById('macroCarbo').textContent=Math.round(totC)+'g';
+  document.getElementById('macroGordu').textContent=Math.round(totF)+'g';
+  const target=calcTDEE()||2000;
+  const pct=Math.min(Math.round(totKcal/target*100),100);
+  const bar=document.getElementById('kcalBar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct>100?'var(--red2)':pct>80?'var(--yellow)':'linear-gradient(90deg,var(--red),var(--yellow))';
+  const remain=target-totKcal;
+  document.getElementById('kcalRemain').textContent=remain>=0?`Faltam ${remain} kcal para a meta`:`Excesso de ${Math.abs(remain)} kcal`;
+  renderMicroBadges(foods);
+}
+
+function renderMicroBadges(foods){
+  const has={fe:false,zn:false,va:false,k_:false,ca:false,b12:false};
+  foods.forEach(f=>{
+    if((f.fe||0)>1)has.fe=true;if((f.zn||0)>1)has.zn=true;
+    if(f.va)has.va=true;if(f.k_)has.k_=true;if(f.ca)has.ca=true;if(f.b12)has.b12=true;
+  });
+  const map=[
+    {k:'fe',cls:'micro-fe',lb:'Fe Ferro'},{k:'zn',cls:'micro-zn',lb:'Zn Zinco'},
+    {k:'va',cls:'micro-va',lb:'Vit A'},{k:'k_',cls:'micro-k',lb:'K Potássio'},
+    {k:'ca',cls:'micro-ca',lb:'Ca Cálcio'},{k:'b12',cls:'micro-b12',lb:'B12'},
+  ];
+  document.getElementById('microBadges').innerHTML=map.map(m=>has[m.k]?`<span class="micro-badge ${m.cls}">✓ ${m.lb}</span>`:'').join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// POP-UPS INTELIGENTES
+// ══════════════════════════════════════════════════════════════
+function showPopup(icon,title,bodyHTML,cls=''){
+  document.getElementById('popupIcon').textContent=icon;
+  document.getElementById('popupTitle').textContent=title;
+  document.getElementById('popupBody').innerHTML=bodyHTML;
+  document.getElementById('popupBox').className='popup '+cls;
+  document.getElementById('popupOverlay').classList.add('open');
+}
+function closePopup(){document.getElementById('popupOverlay').classList.remove('open')}
+
+// 1 — Pré-treino
+function checkPreWorkoutPopup(){
+  const date=todayStr(),foods=state.foods[date]||[];
+  const lastFood=foods.length?foods[foods.length-1]:null;
+  const lastTimeMin=lastFood?.time?timeToMin(lastFood.time):timeToMin(nowTimeStr())-240;
+  const nowMin=timeToMin(nowTimeStr());
+  const jejumMin=Math.max(0,nowMin-lastTimeMin);
+  const jejumH=Math.round(jejumMin/60*10)/10;
+  const w=parseFloat(state.profile.weight)||75;
+  const carbNeeded=Math.round(w*0.5);const protNeeded=Math.round(w*0.2);
+  const totKcalSoFar=foods.reduce((s,f)=>s+(f.kcal||0),0);
+  const body=`
+    <p>⏱ Última refeição: <strong>${lastFood?.time||'não registrada'}</strong></p>
+    <p>😴 Jejum estimado: <strong>${jejumH}h</strong></p>
+    <p>🍽️ Kcal ingeridas até agora: <strong>${totKcalSoFar} kcal</strong></p>
+    <p style="margin-top:8px">Recomendação para <strong>${w}kg</strong>:</p>
+    <ul class="popup-list">
+      <li>🍚 <strong>${carbNeeded}g de carboidratos</strong> — arroz, batata doce, banana</li>
+      <li>🍗 <strong>${protNeeded}g de proteína</strong> — frango, whey, ovos</li>
+      <li>💧 400-500ml de água agora</li>
+      ${jejumH>4?'<li>⚡ Jejum longo — adicione mel ou banana para energia rápida!</li>':''}
+    </ul>`;
+  showPopup('⚡','PRÉ-TREINO INTELIGENTE',body,'popup-pre');
+}
+
+// 2 — Pós-treino
+function showPopupPostWorkout(durMin){
+  const exs=getEX()[getToday()]||[];
+  const totalSeries=exs.reduce((s,e)=>s+(e.series||0),0);
+  const estKcal=Math.round(totalSeries*8+durMin*7);
+  const w=parseFloat(state.profile.weight)||75;
+  const body=`
+    <p>🏋️ Duração: <strong>${durMin} minutos</strong></p>
+    <p>🔥 Séries: <strong>${totalSeries}</strong> · Kcal estimadas: <strong>~${estKcal} kcal</strong></p>
+    <p style="margin-top:8px"><strong>Janela anabólica: próximos 30-60 min</strong></p>
+    <ul class="popup-list">
+      <li>🍗 <strong>${Math.round(w*0.3)}g proteína</strong> — whey + leite ou frango</li>
+      <li>🍚 <strong>${Math.round(w*0.8)}g carboidrato</strong> — arroz, batata doce, banana</li>
+      <li>💧 <strong>500ml+ água</strong> com pitada de sal</li>
+      <li>🥥 Água de coco para sódio e potássio</li>
+    </ul>`;
+  showPopup('🏋️','PÓS-TREINO URGENTE',body,'popup-post');
+}
+
+// 3 — Sono
+function showPopupSleep(durMin){
+  const exs=getEX()[getToday()]||[];
+  const totalSeries=exs.reduce((s,e)=>s+(e.series||0),0);
+  let h=7;
+  if(totalSeries>20||durMin>75)h=9;
+  else if(totalSeries>12||durMin>50)h=8;
+  else if(totalSeries>6||durMin>30)h=7.5;
+  const body=`
+    <p>Volume hoje: <strong>${totalSeries} séries · ${durMin} min de treino</strong></p>
+    <p style="font-size:36px;font-weight:900;color:var(--yellow);margin:10px 0;text-align:center">${h}h de sono</p>
+    <ul class="popup-list">
+      <li>🛌 Priorize sono contínuo sem interrupções</li>
+      <li>🌡️ Quarto fresco (18-20°C) acelera recuperação</li>
+      <li>🥛 Caseína ou queijo cottage antes de dormir</li>
+      <li>📵 Evite telas 30 min antes</li>
+    </ul>`;
+  showPopup('😴','SONO IDEAL HOJE',body,'popup-sleep');
+}
+
+// 4 — Vitamina faltante
+function showPopupVitamin(){
+  const date=todayStr(),foods=state.foods[date]||[];
+  const missing=[];
+  if(!foods.some(f=>(f.fe||0)>1))missing.push({m:'🔴 Ferro (Fe)','s':'Fígado, feijão, lentilha, charque, couve'});
+  if(!foods.some(f=>(f.zn||0)>1))missing.push({m:'🔵 Zinco (Zn)','s':'Carne bovina, queijo coalho, ovo, sardinha'});
+  if(!foods.some(f=>f.va))missing.push({m:'🟡 Vitamina A','s':'Fígado, cenoura, abóbora, manga, couve'});
+  if(!foods.some(f=>f.k_))missing.push({m:'🟢 Potássio','s':'Banana, batata doce, abacate, água de coco'});
+  if(!foods.some(f=>f.ca))missing.push({m:'⚪ Cálcio','s':'Leite, iogurte, queijos, ricota'});
+  if(!foods.some(f=>f.b12))missing.push({m:'🔴 B12','s':'Ovo, carnes, sardinha, leite, queijo'});
+  if(!missing.length){toast('✅ Todos micronutrientes presentes hoje!');return}
+  const body=`<p>Faltaram hoje:</p><ul class="popup-list">${missing.map(v=>`<li>${v.m}<br><small style="color:var(--text2)">${v.s}</small></li>`).join('')}</ul>`;
+  showPopup('💊','VITAMINAS FALTANDO HOJE',body,'popup-vit');
+}
+
+// 5 — Carência acumulada 7 dias
+function showPopupTrend(){
+  const last7=[];
+  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];if(state.foods[k])last7.push(...state.foods[k])}
+  if(!last7.length){toast('Sem dados dos últimos 7 dias');return}
+  const avgFe=last7.reduce((s,f)=>s+(f.fe||0),0)/7;
+  const avgZn=last7.reduce((s,f)=>s+(f.zn||0),0)/7;
+  const lacking=[];
+  if(avgFe<1.5)lacking.push({m:'Ferro','t':'~'+avgFe.toFixed(1)+'mg/dia (meta: 8-18mg)','fix':'Fígado 2x/semana, feijão diariamente'});
+  if(avgZn<1.0)lacking.push({m:'Zinco','t':'~'+avgZn.toFixed(1)+'mg/dia (meta: 8-11mg)','fix':'Carne bovina ou queijo coalho diariamente'});
+  if(!last7.some(f=>f.va))lacking.push({m:'Vitamina A','t':'Ausente nos últimos 7 dias','fix':'Fígado, cenoura ou abóbora 3x/semana'});
+  if(!last7.some(f=>f.k_))lacking.push({m:'Potássio','t':'Ausente nos últimos 7 dias','fix':'Banana ou batata doce todos os dias'});
+  if(!lacking.length){toast('✅ Sem carências nos últimos 7 dias!');return}
+  const body=`<p><strong>Últimos 7 dias — deficiências detectadas:</strong></p>
+    <ul class="popup-list">${lacking.map(v=>`<li>⚠️ <strong>${v.m}</strong>: ${v.t}<br><small style="color:var(--yellow)">💡 ${v.fix}</small></li>`).join('')}</ul>
+    <p style="margin-top:8px;font-size:11px;color:var(--text2)">Considere suplementação ou consulte um nutricionista.</p>`;
+  showPopup('📉','CARÊNCIA ACUMULADA — 7 DIAS',body,'popup-trend');
+}
+
+function checkDailyPopups(){
+  const h=new Date().getHours();
+  const key='seen_'+todayStr();
+  if(!state.popupsSeen[key])state.popupsSeen[key]={};
+  const seen=state.popupsSeen[key];
+  if(h>=20&&!seen.vit&&(state.foods[todayStr()]||[]).length>=3){
+    seen.vit=true;ls_set('popupsSeen',state.popupsSeen);setTimeout(showPopupVitamin,800);
+  }
+  if(new Date().getDay()===1&&!seen.trend){
+    seen.trend=true;ls_set('popupsSeen',state.popupsSeen);setTimeout(showPopupTrend,1800);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// PROGRESSÃO
+// ══════════════════════════════════════════════════════════════
+function addProgression(){
+  const ex=document.getElementById('progEx').value.trim();
+  const val=parseFloat(document.getElementById('progVal').value);
+  const date=document.getElementById('progDate').value;
+  const note=document.getElementById('progNote').value.trim();
+  if(!ex||!val||!date){toast('Preencha exercício, valor e data');return}
+  state.progressions.push({id:Date.now(),ex,val,date,note,done:false});
+  ls_set('progressions',state.progressions);
+  ['progEx','progVal','progDate','progNote'].forEach(id=>document.getElementById(id).value='');
+  renderProgressionList();toast('Progressão agendada!');
+}
+function renderProgressionList(){
+  const list=document.getElementById('progressionList');
+  if(!state.progressions.length){list.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Nenhuma agendada</div>';return}
+  const today=todayStr();
+  const sorted=[...state.progressions].sort((a,b)=>a.date.localeCompare(b.date));
+  list.innerHTML=sorted.map((p,idx)=>{
+    const isToday=p.date===today,isPast=p.date<today;
+    return`<div class="prog-item" style="${p.done?'opacity:0.5':''} ${isToday?'border-color:var(--red2)':''}">
+      <div style="flex:1;min-width:0">
+        <div class="prog-ex" style="${isToday?'color:var(--red2)':''}">${p.ex}</div>
+        <div class="prog-due">${formatDate(p.date)} ${isToday?'⚡ HOJE':isPast?'(passado)':''}</div>
+        ${p.note?`<div style="font-size:10px;color:var(--text2);margin-top:1px">${p.note}</div>`:''}
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="prog-val">+${p.val}kg</div>
+        <button class="btn-danger" style="margin-top:4px" onclick="removeProgression(${idx})">✕</button>
+        ${!p.done?`<button class="btn-ghost btn-sm" style="margin-top:3px;font-size:10px" onclick="markProgDone(${idx})">✓</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function removeProgression(idx){
+  const sorted=[...state.progressions].sort((a,b)=>a.date.localeCompare(b.date));
+  const oi=state.progressions.findIndex(p=>p.id===sorted[idx].id);
+  state.progressions.splice(oi,1);ls_set('progressions',state.progressions);renderProgressionList();
+}
+function markProgDone(idx){
+  const sorted=[...state.progressions].sort((a,b)=>a.date.localeCompare(b.date));
+  const oi=state.progressions.findIndex(p=>p.id===sorted[idx].id);
+  state.progressions[oi].done=true;ls_set('progressions',state.progressions);renderProgressionList();toast('Progressão concluída! 💪');
+}
+
+// ══════════════════════════════════════════════════════════════
+// MEDIDAS
+// ══════════════════════════════════════════════════════════════
+function addMeasure(){
+  const date=document.getElementById('measDate').value;
+  if(!date){toast('Informe a data');return}
+  const m={id:Date.now(),date,
+    weight:parseFloat(document.getElementById('measWeight').value)||null,
+    fat:parseFloat(document.getElementById('measFat').value)||null,
+    arm:parseFloat(document.getElementById('measArm').value)||null,
+    waist:parseFloat(document.getElementById('measWaist').value)||null,
+    chest:parseFloat(document.getElementById('measChest').value)||null,
+    thigh:parseFloat(document.getElementById('measThigh').value)||null,
+    calf:parseFloat(document.getElementById('measCalf').value)||null,
+    shoulder:parseFloat(document.getElementById('measShoulder').value)||null,
+  };
+  state.measures.push(m);state.measures.sort((a,b)=>b.date.localeCompare(a.date));
+  ls_set('measures',state.measures);
+  ['measDate','measWeight','measFat','measArm','measWaist','measChest','measThigh','measCalf','measShoulder'].forEach(id=>document.getElementById(id).value='');
+  renderMeasures();toast('Medição salva!');
+}
+function renderMeasures(){
+  const tbody=document.getElementById('measureBody');
+  if(!state.measures.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text2);padding:16px">Nenhuma medição ainda</td></tr>';return}
+  tbody.innerHTML=state.measures.map((m,idx)=>`<tr>
+    <td>${formatDate(m.date)}</td>
+    <td>${m.weight?m.weight+'kg':'—'}</td><td>${m.fat?m.fat+'%':'—'}</td>
+    <td>${m.arm?m.arm:'—'}</td><td>${m.waist?m.waist:'—'}</td>
+    <td>${m.chest?m.chest:'—'}</td><td>${m.thigh?m.thigh:'—'}</td>
+    <td><button class="btn-danger" onclick="removeMeasure(${idx})">✕</button></td>
+  </tr>`).join('');
+}
+function removeMeasure(idx){state.measures.splice(idx,1);ls_set('measures',state.measures);renderMeasures()}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+function init(){
+  document.getElementById('monthSelect').value=getCurrentMonth();
+  renderGoal();
+  selectTrainingWeek(activeTrainingWeek);
+  renderWeekChecks();
+  loadProfile();calcTDEE();
+  renderCreatine();
+  renderFoodList();renderKcalPanel();
+  renderProgressionList();renderMeasures();
+  renderShowCard();
+  const t=todayStr();
+  const pd=document.getElementById('progDate'),md=document.getElementById('measDate');
+  if(pd&&!pd.value)pd.value=t;
+  if(md&&!md.value)md.value=t;
+  checkDailyPopups();
+}
+init();
+</script>
+</body>
+</html>
